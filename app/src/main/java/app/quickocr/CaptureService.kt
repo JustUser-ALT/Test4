@@ -112,7 +112,7 @@ class CaptureService : Service() {
             if (!api.init(filesDir.absolutePath, "eng+rus")) error("OCR init failed")
             api.setImage(bitmap)
             val text = api.utF8Text.orEmpty().trim()
-            api.end()
+            // This Tesseract4Android API version does not expose TessBaseAPI.end().
             Handler(Looper.getMainLooper()).post {
                 if (text.isNotBlank()) {
                     val clip = ClipData.newPlainText("Recognized text", text)
