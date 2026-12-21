@@ -10,13 +10,16 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import kotlin.math.abs
 
 class OverlayService : Service() {
     private lateinit var wm: WindowManager
     private var bubble: View? = null
+
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
+
         val tv = TextView(this).apply {
             text = "OCR"
             textSize = 14f
@@ -29,20 +32,41 @@ class OverlayService : Service() {
             }
             elevation = 12f
         }
-        val p = WindowManager.LayoutParams(58, 58,
+
+        val params = WindowManager.LayoutParams(
+            58,
+            58,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT).apply {
+            PixelFormat.TRANSLUCENT
+        ).apply {
             gravity = Gravity.TOP or Gravity.END
-            x = 20; y = 240
+            x = 20
+            y = 240
         }
-        var sx = 0f; var sy = 0f; var ox = 0; var oy = 0
-        tv.setOnTouchListener { _, e ->
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sx=e.rawX; sy=e.rawY; ox=p.x; oy=p.y; true }
-                MotionEvent.ACTION_MOVE -> { p.x=(ox + sx-e.rawX).toInt(); p.y=(oy + e.rawY-sy).toInt(); wm.updateViewLayout(tv,p); true }
+
+        var startX = 0f
+        var startY = 0f
+        var originalX = 0
+        var originalY = 0
+
+        tv.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = event.rawX
+                    startY = event.rawY
+                    originalX = params.x
+                    originalY = params.y
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    params.x = (originalX + startX - event.rawX).toInt()
+                    params.y = (originalY + event.rawY - startY).toInt()
+                    wm.updateViewLayout(tv, params)
+                    true
+                }
                 MotionEvent.ACTION_UP -> {
-                    if (kotlin.math.abs(e.ratX-sx)<12 && kotlin.math.abs(e.rawY-sy)<12) {
+                    if (abs(event.rawX - startX) < 12 && abs(event.rawY - startY) < 12) {
                         sendBroadcast(Intent(CaptureService.ACTION_SELECT).setPackage(packageName))
                     }
                     true
@@ -50,8 +74,16 @@ class OverlayService : Service() {
                 else -> true
             }
         }
-        wm.addView(tv,p); bubble=tv
+
+        wm.addView(tv, params)
+        bubble = tv
     }
-    override fun onDestroy() { bubble?.let { wm.removeView(it) }; bubble=null; super.onDestroy() }
+
+    override fun onDestroy() {
+        bubble?.let { wm.removeView(it) }
+        bubble = null
+        super.onDestroy()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 }
