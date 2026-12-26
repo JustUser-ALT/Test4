@@ -13,5 +13,5 @@ dependencyResolutionManagement {
         maven(url = "https://jitpack.io")
     }
 }
-rootProject.name = "QuickOCR"
-include(":app")
+rootProject.name = "AndroidTools"
+include(":app", ":floatingwindow")
