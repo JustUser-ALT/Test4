@@ -107,7 +107,7 @@ class MainActivity : Activity() {
         })
         search = EditText(this).apply {
             hint = "Search apps…"
-            singleLine = true
+            setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(0xFF8F98AA.toInt())
             setBackgroundColor(0xFF242A38.toInt())
