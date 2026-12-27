@@ -22,6 +22,8 @@ jobs:
         run: gradle :app:assembleDebug
       - name: Build Freeform Launcher
         run: gradle :floatingwindow:assembleDebug
+      - name: Build Roblox VIP Rejoiner
+        run: gradle :viprejoiner:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: QuickOCR-debug
@@ -30,3 +32,7 @@ jobs:
         with:
           name: FreeformLauncher-debug
           path: floatingwindow/build/outputs/apk/debug/floatingwindow-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RobloxVIPRejoiner-debug
+          path: viprejoiner/build/outputs/apk/debug/viprejoiner-debug.apk
