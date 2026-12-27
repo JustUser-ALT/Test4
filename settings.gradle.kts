@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AndroidTools"
-include(":app", ":floatingwindow")
+include(":app", ":floatingwindow", ":viprejoiner")
