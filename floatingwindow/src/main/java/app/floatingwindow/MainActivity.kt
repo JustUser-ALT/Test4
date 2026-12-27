@@ -117,13 +117,24 @@ class MainActivity : Activity() {
         content.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
 
         content.addView(actionButton("Refresh app list") { loadApps() }, marginBottom(8))
-        content.addView(actionButton("Launch selected app in floating window") {
+        content.addView(actionButton("3 · Force selected app to be resizable") {
+            val app = selected
+            if (app == null) {
+                toastStatus("Select an app first.")
+            } else {
+                runShell("am compat enable FORCE_RESIZE_APP '${app.packageName}'") { output ->
+                    toastStatus(output.ifBlank { "No output from Android compatibility manager." }.take(260))
+                }
+            }
+        }, marginBottom(8))
+
+        content.addView(actionButton("4 · Launch selected app in Freeform") {
             val app = selected
             if (app == null) {
                 toastStatus("Select an app first.")
             } else {
                 runShell("am start --windowingMode 5 -n '${app.component}'") { output ->
-                    toastStatus(output.ifBlank { "Launch command sent." }.take(220))
+                    toastStatus(output.ifBlank { "Launch command sent." }.take(260))
                 }
             }
         }, marginBottom(12))
@@ -206,8 +217,9 @@ class MainActivity : Activity() {
                 val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
                 val stdout = process.inputStream.bufferedReader().readText()
                 val stderr = process.errorStream.bufferedReader().readText()
-                process.waitFor()
-                (stdout + if (stderr.isNotBlank()) "\n" + stderr else "").trim()
+                val exitCode = process.waitFor()
+                val details = (stdout + if (stderr.isNotBlank()) "\n" + stderr else "").trim()
+                "Exit code: $exitCode" + if (details.isNotBlank()) "\n$details" else ""
             } catch (e: Exception) {
                 "Error: ${e.message}"
             }
