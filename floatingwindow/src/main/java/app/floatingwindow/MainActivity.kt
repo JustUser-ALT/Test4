@@ -12,7 +12,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -139,48 +138,6 @@ class MainActivity : Activity() {
                 }
             }
         }, marginBottom(12))
-        content.addView(text("BACKGROUND MANAGER · EXPERIMENTAL", 16, Color.WHITE, true).apply {
-            setPadding(0, dp(4), 0, dp(8))
-        })
-        content.addView(text("Starts the selected app normally. It does not open it in a floating window or relaunch it when you switch away.", 12, 0xFFADB5C5.toInt()).apply {
-            setPadding(0, 0, 0, dp(8))
-        })
-        val screenOffCheck = CheckBox(this).apply {
-            text = "Screen-off test · keep CPU awake"
-            setTextColor(Color.WHITE)
-            isChecked = false
-        }
-        content.addView(screenOffCheck, marginBottom(6))
-        content.addView(actionButton("5 · Start background guard for selected app") {
-            val app = selected
-            if (app == null) toastStatus("Select an app first.")
-            else if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-                toastStatus("Connect Shizuku and grant permission first.")
-            } else {
-                val commands = "cmd deviceidle whitelist +${app.packageName}; am set-inactive ${app.packageName} false; am set-standby-bucket ${app.packageName} active"
-                runShell(commands) { output ->
-                    val intent = Intent(this, BackgroundGuardService::class.java).apply {
-                        action = BackgroundGuardService.ACTION_START
-                        putExtra(BackgroundGuardService.EXTRA_PACKAGE, app.packageName)
-                        putExtra(BackgroundGuardService.EXTRA_LABEL, app.label)
-                        putExtra(BackgroundGuardService.EXTRA_KEEP_AWAKE, screenOffCheck.isChecked)
-                    }
-                    try {
-                        startForegroundService(intent)
-                        toastStatus("Background guard started. Screen-off test: " + if (screenOffCheck.isChecked) "ON" else "OFF" + "\n" + output.take(300))
-                    } catch (e: Exception) {
-                        toastStatus("Could not start guard: " + e.message)
-                    }
-                }
-            }
-        }, marginBottom(8))
-        content.addView(actionButton("6 · Stop background guard") {
-            stopService(Intent(this, BackgroundGuardService::class.java))
-            toastStatus("Stop requested.")
-        }, marginBottom(8))
-        content.addView(text("Partial CPU wake lock keeps the processor awake, not the display. It can use extra battery and cannot guarantee that Android or the game server keeps the session alive.", 11, 0xFFFFC66D.toInt()).apply {
-            setPadding(0, dp(2), 0, dp(14))
-        })
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(list)
