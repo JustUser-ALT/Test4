@@ -9,7 +9,6 @@ android {
 
     defaultConfig {
         applicationId = "app.viprejoiner"
-        compileSdk = 35
         minSdk = 26
         targetSdk = 35
         versionCode = 2
