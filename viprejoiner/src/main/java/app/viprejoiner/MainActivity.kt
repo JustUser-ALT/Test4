@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -23,6 +25,27 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         buildUi()
         linkInput.setText(prefs.getString("server_link", ""))
+        linkInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val raw = s?.toString()?.trim().orEmpty()
+                val parsed = parseVipLink(raw)
+                if (parsed != null) {
+                    prefs.edit()
+                        .putString("server_link", raw)
+                        .putString("place_id", parsed.first)
+                        .putString("private_code", parsed.second)
+                        .apply()
+                    infoText.text = "VIP link recognized and saved automatically\\nPlace ID: " + parsed.first + "\\nVIP code: " + parsed.second
+                    refreshStatus()
+                } else if (raw.isNotEmpty()) {
+                    infoText.text = "Waiting for a complete Roblox VIP server link..."
+                } else {
+                    infoText.text = ""
+                }
+            }
+        })
         refreshStatus()
     }
 
